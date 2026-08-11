@@ -1,0 +1,17 @@
+{
+  "cucumberautocomplete.steps": [
+    "cypress/e2e/**/*.js",
+    "cypress/support/step_definitions/**/*.js"
+  ],
+  "cucumberautocomplete.syncfeatures": "cypress/e2e/**/*.feature",
+  "cucumberautocomplete.strictGherkinCompletion": false,
+  "cucumberautocomplete.strictGherkinValidation": false,
+  "cucumberautocomplete.smartSnippets": true,
+  "cucumberautocomplete.stepsInvariants": true,
+  "cucumberautocomplete.customParameters": [
+    { "parameter": "{string}", "value": "\"[^\"]*\"" }
+  ],
+  "files.associations": {
+    "*.feature": "feature"
+  }
+}

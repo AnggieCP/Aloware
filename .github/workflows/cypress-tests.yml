@@ -1,0 +1,60 @@
+name: Cypress Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *" # nightly full regression safety net, see TEST_STRATEGY.md
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Cucumber tag expression to run (leave empty to run everything)"
+        required: false
+        default: ""
+
+jobs:
+  cypress-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set tag expression
+        env:
+          TAGS_INPUT: ${{ inputs.tags }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$TAGS_INPUT" ]; then
+            echo "CYPRESS_tags=$TAGS_INPUT" >> "$GITHUB_ENV"
+          elif [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ github.event_name }}" = "push" ]; then
+            echo "CYPRESS_tags=@smoke" >> "$GITHUB_ENV"
+          fi
+          # schedule and release: no CYPRESS_tags set -> full suite runs
+
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@v6
+        with:
+          node-version: 20
+
+      - name: Generate HTML report
+        if: always()
+        run: npm run cy:report
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-html-report
+          path: cucumber-report/html
+          retention-days: 14
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
