@@ -48,12 +48,22 @@ This table grows as scenarios are added — it's the source of truth for "what c
 
 As new pages/flows get covered (pricing, signup, etc.): one Page Object per page, one feature file per page/flow, scenarios tagged by feature area from day one — not retrofitted later.
 
+### 5. Use agentic workflows and skills to maintain the process itself
+
+As the suite grows, some of the upkeep above shouldn't wait on an engineer remembering to do it — it can be delegated to an agent:
+
+- **Tag & mapping upkeep** — a skill that scans new/changed `.feature` files, proposes feature-area tags, and keeps the mapping table in this doc in sync, instead of relying on manual edits.
+- **Failure triage** — an agent that reads a failed run's Cucumber HTML report artifact and classifies failures (real regression vs. flaky vs. site content drift on `aloware.com`) before a human looks at it, so nightly/regression failures don't sit untriaged.
+- **PR review assist** — a skill that flags PRs touching app code without a corresponding scenario/tag update, enforcing the "tag from day one" pattern in section 4 without relying on reviewer memory.
+- **Report summarization** — extend the existing `cy:report` step to have an agent summarize the Cucumber HTML report into a PR comment, so results are visible without opening the artifact.
+
 ## Action items
 
 1. Add feature-area tags (`@landing`, `@utility-bar`) to the existing scenarios — `@smoke` is already in place on `@TC-001`.
 2. Keep the feature-area mapping table above up to date as scenarios are added.
 3. Automate changed-files → tags mapping so the PR trigger runs `@smoke` + the affected area(s) instead of `@smoke` alone. Until then, reviewers should manually trigger a `workflow_dispatch` run with the relevant tag when a PR touches something `@smoke` won't cover.
 4. Apply the same POM + tagging pattern to the next page/flow that gets covered.
+5. Prototype one agentic workflow end-to-end (failure triage is the highest-leverage starting point) before the suite is large enough that manual triage becomes the bottleneck.
 
 ## Open questions for stakeholders
 
